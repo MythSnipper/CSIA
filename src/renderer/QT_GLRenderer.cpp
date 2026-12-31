@@ -14,7 +14,6 @@ QT_GLRenderer::QT_GLRenderer(QWidget* parent) : QOpenGLWidget(parent), renderer(
     renderTimer.setInterval(1000 / FPS);
     frameTimer.start();
     renderTimer.start();
-
 }
 
 QT_GLRenderer::~QT_GLRenderer(){
@@ -65,7 +64,6 @@ void QT_GLRenderer::initializeGL(){
     renderer->setScene(scene);
     renderer->createGLResources();
 
-    
     update();
 }
 
@@ -193,14 +191,5 @@ void QT_GLRenderer::wheelEvent(QWheelEvent* event){
     renderer->camera.zoom(steps);
     update();
 }
-
-
-
-
-
-
-
-
-
 
 

@@ -11,9 +11,10 @@ enum class SceneObjectType{
 
 class SceneObject{
 public:
-
     SceneObject(ID id, std::string name) : id(id), name(std::move(name)){}
     virtual ~SceneObject() = default;
+
+    virtual SceneObjectType getType() const = 0;
 
     ID getID(){
         return id;
@@ -41,8 +42,6 @@ public:
     void setScale(const glm::vec3& scale){
         transform.scale = scale;
     }
-
-    virtual SceneObjectType getType() const = 0;
 
 private:
     ID id;

@@ -1,21 +1,19 @@
 #include "main.hpp"
 #include "MainWindow.hpp"
 
-
 int main(int argc, char *argv[]){
-    QApplication app(argc, argv);
+    QApplication app(argc, argv); //creates an application
 
-    setStyles(&app);
+    setStyles(&app); //apply styles globally to app
 
-    MainWindow window;
+    MainWindow window; //creates the main window & show it
     window.show();
 
-    return app.exec();
+    return app.exec(); //run QT app and ret
 }
 
 void setStyles(QApplication* app){
     app->setStyleSheet(R"(
-        /* global */
         QMainWindow {
             background: #151515;
             color: #eeeeee;
@@ -25,7 +23,8 @@ void setStyles(QApplication* app){
             color: #eeeeee;
         }
     
-        /* top menu bar */
+
+
         QMenuBar {
             background: #202020;
             color: #eeeeee;
@@ -46,7 +45,8 @@ void setStyles(QApplication* app){
             background: #444444;
         }
     
-        /* top menu items */
+
+
         QMenu {
             background: #202020;
             color: #eeeeee;
@@ -76,8 +76,9 @@ void setStyles(QApplication* app){
             margin: 4px 6px;
         }
     
-    
-        /* dock widgets */
+
+
+
         QDockWidget {
             background: #202020;
             color: #eeeeee;
@@ -107,7 +108,8 @@ void setStyles(QApplication* app){
         }
     
     
-        /* toolbar */
+
+
         QToolBar {
             background: #202020;
             color: #eeeeee;
@@ -144,7 +146,9 @@ void setStyles(QApplication* app){
             border: 1px solid #b700ff;
         }
     
-        /* buttons */
+
+
+
         QPushButton {
             background: #282828;
             color: #eeeeee;
@@ -168,8 +172,9 @@ void setStyles(QApplication* app){
             border: 1px solid #333333;
         }
     
+
+
     
-        /* tree */
         QTreeWidget {
             background: #1a1a1a;
             color: #eeeeee;
@@ -191,34 +196,29 @@ void setStyles(QApplication* app){
             border: 1px solid #b700ff;
         }
     
-        /* inputs */
-        QLineEdit,
-        QSpinBox,
-        QDoubleSpinBox,
-        QComboBox {
+
+
+
+        QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
             background: #202020;
             color: #eeeeee;
             border: 1px solid #5f0080;
             padding: 4px;
         }
     
-        QLineEdit:hover,
-        QSpinBox:hover,
-        QDoubleSpinBox:hover,
-        QComboBox:hover {
+        QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, fQComboBox:hover {
             border: 1px solid #8f00c7;
         }
     
-        QLineEdit:focus,
-        QSpinBox:focus,
-        QDoubleSpinBox:focus,
-        QComboBox:focus {
+        QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
             border: 1px solid #b700ff;
             background: #252025;
         }
     
     
-        /* sliders */
+
+
+
         QSlider::groove:horizontal {
             height: 4px;
             background: #383838;
@@ -243,14 +243,10 @@ void setStyles(QApplication* app){
             background: #ffffff;
             border: 1px solid #d65cff;
         }
-    
-    
-        /* labels */
-        QLabel {
-            color: #eeeeee;
-        }
-    
-        /* scroll bars */
+
+
+
+
         QScrollBar:vertical {
             background: #1a1a1a;
             width: 12px;
@@ -298,5 +294,15 @@ void setStyles(QApplication* app){
             border: none;
             width: 0px;
         }
+
+
+
+        QLabel {
+            color: #eeeeee;
+        }
+
+
+        
+        
     )");
 }

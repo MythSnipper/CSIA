@@ -1,6 +1,6 @@
 #pragma once
 
-#include "SceneObject.hpp"
+#include <SceneObject.hpp>
 
 
 class PointParticle : public SceneObject{

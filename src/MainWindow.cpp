@@ -1,57 +1,48 @@
 #include "MainWindow.hpp"
 
 #include "QT_GLRenderer.hpp"
-
-#include <climits>
-#include <iostream>
-
 #include <QDockWidget>
-#include <QWidget>
-#include <QStatusBar>
-#include <QHBoxLayout>
 #include <QPushButton>
-#include <QSlider>
 #include <QToolBar>
 #include <QMenuBar>
-#include <QMenu>
 #include <QSettings>
-#include <QCloseEvent>
-#include <QAction>
-#include <QSignalBlocker>
-#include <sys/select.h>
+#include <QLabel>
+#include <QLineEdit>
 
-//callback: save layout on close
-void MainWindow::closeEvent(QCloseEvent* event){
-    saveLayout();
-
-    QMainWindow::closeEvent(event);
-}
-
-//constructs panels, saves as default layout, then restores previous user saved layout
+//constructs docks, saves as default layout, then restores previous user saved layout
 MainWindow::MainWindow(){
     resize(1280, 720);
 
     setDockNestingEnabled(true);
     setAnimated(true);
 
-    addToolBar(Qt::TopToolBarArea, createToolbarDock());
+    addToolBar(Qt::TopToolBarArea, createToolbarDock()); //add toolbar dock
     
+    //create docks
     rendererDock = createRendererDock();
     timelineDock = createTimelineDock();
     sceneDock = createSceneDock();
     propertiesDock = createPropertiesDock();
 
-    setupDefaultLayout();
+    setupDefaultLayout(); //position created docks to the default layout
 
-    //save this as default layout
+    //save it as the default layout
     defaultLayout = saveState();
 
-    createMenuBar();
+    createMenuBar(); //File, Edit, etc.
+
     //restore user previous layout
     restoreLayout();
 }
 
-//sets up default layout after the dock widgets are created
+//callback on window close
+void MainWindow::closeEvent(QCloseEvent* event){
+    saveLayout(); //save current layout
+
+    QMainWindow::closeEvent(event);
+}
+
+//sets up the default layout after the dock widgets are created
 void MainWindow::setupDefaultLayout(){
     //This function is also used for restoring so this is included
     //make everything visible
@@ -67,7 +58,7 @@ void MainWindow::setupDefaultLayout(){
     propertiesDock->setFloating(false);
 
     addDockWidget(Qt::LeftDockWidgetArea, rendererDock);
-
+    //place each dock relative to the renderer and in relative sizes
     splitDockWidget(rendererDock, sceneDock, Qt::Horizontal);
     resizeDocks({rendererDock, sceneDock}, {3, 2}, Qt::Horizontal);
 
@@ -78,7 +69,7 @@ void MainWindow::setupDefaultLayout(){
     resizeDocks({sceneDock, propertiesDock}, {1, 1}, Qt::Horizontal);
 }
 
-//create fixed top menu bar
+//create a fixed top menu bar
 void MainWindow::createMenuBar(){
     QMenu* fileMenu = menuBar()->addMenu("&File");
     QMenu* editMenu = menuBar()->addMenu("&Edit");
@@ -94,7 +85,7 @@ void MainWindow::createMenuBar(){
     editMenu->addAction("Undo");
     editMenu->addAction("Redo");
 
-    // View
+    //View
     viewMenu->addAction(rendererDock->toggleViewAction());
     viewMenu->addAction(sceneDock->toggleViewAction());
     viewMenu->addAction(propertiesDock->toggleViewAction());
@@ -102,29 +93,15 @@ void MainWindow::createMenuBar(){
 
     viewMenu->addSeparator();
 
-    viewMenu->addAction(
-        "Restore Default Layout",
-        this,
-        &MainWindow::setupDefaultLayout
-    );
+    viewMenu->addAction("Restore Default Layout", this,&MainWindow::setupDefaultLayout);
 }
 
-//save and restore the layout of panels
+//save and restore the layout of docks
 void MainWindow::saveLayout(){
-    QSettings settings(
-        "CSIAUser",
-        "CSIA"
-    );
+    QSettings settings("CSIAUser","CSIA");
 
-    settings.setValue(
-        "geometry",
-        saveGeometry()
-    );
-
-    settings.setValue(
-        "windowState",
-        saveState()
-    );
+    settings.setValue("geometry",saveGeometry());
+    settings.setValue("windowState",saveState());
 }
 void MainWindow::restoreLayout(){
     QSettings settings(
@@ -132,13 +109,8 @@ void MainWindow::restoreLayout(){
         "CSIA"
     );
 
-    restoreGeometry(
-        settings.value("geometry").toByteArray()
-    );
-
-    restoreState(
-        settings.value("windowState").toByteArray()
-    );
+    restoreGeometry(settings.value("geometry").toByteArray());
+    restoreState(settings.value("windowState").toByteArray());
 }
 
 //features enabled for dock widgets
@@ -155,18 +127,21 @@ QToolBar* MainWindow::createToolbarDock(){
     QAction* addParticleAction = toolbar->addAction("Add Particle");
 
     connect(addParticleAction, &QAction::triggered, this, [this](){
-        ID id = scene.createParticle("Particle");
+        ID id = scene.createParticle("Particle"); //create a particle in the scene
 
-        refreshScenePanel();
-        selectSceneObject(id);
+        refreshScenePanel(); //refresh scene panel display
+        selectSceneObject(id); //select the created object
 
-        if(rendererWidget){
+        if(rendererWidget){ //if renderer widget is present sync the scene
             rendererWidget->syncScene();
         }
     });
+    
 
 
     toolbar->addAction("Add Field");
+
+    //TODO: make this action actually work
 
     return toolbar;
 }
@@ -184,9 +159,7 @@ QDockWidget* MainWindow::createRendererDock(){
 
     dock->setWidget(dockContentWrapper);
 
-    dock->setFeatures(
-        QDFEATURES
-    );
+    dock->setFeatures(QDFEATURES);
 
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 
@@ -206,9 +179,7 @@ QDockWidget* MainWindow::createTimelineDock(){
 
     dock->setWidget(dockContentWrapper);
 
-    dock->setFeatures(
-        QDFEATURES
-    );
+    dock->setFeatures(QDFEATURES);
 
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 
@@ -228,9 +199,7 @@ QDockWidget* MainWindow::createSceneDock(){
 
     dock->setWidget(dockContentWrapper);
 
-    dock->setFeatures(
-        QDFEATURES
-    );
+    dock->setFeatures(QDFEATURES);
 
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 
@@ -250,28 +219,27 @@ QDockWidget* MainWindow::createPropertiesDock(){
 
     dock->setWidget(dockContentWrapper);
 
-    dock->setFeatures(
-        QDFEATURES
-    );
+    dock->setFeatures(QDFEATURES);
 
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
 
     return dock;
 }
 
-//Create widgets in dock widgets
+//Create widgets used in dock widgets
 QOpenGLWidget* MainWindow::createRenderer(){
     rendererWidget = new QT_GLRenderer();
     rendererWidget->setScene(&scene); //give managed scene to renderer
 
     return rendererWidget;
 }
+//TODO: make all functionalities related to the timeline
 QWidget* MainWindow::createTimeline(){
-    // timeline
+    //timeline
     QWidget* timeline = new QWidget();
     QVBoxLayout* layout = new QVBoxLayout(timeline);
 
-    // slider and time display
+    //slider and time display
     QWidget* slidertime = new QWidget();
     QHBoxLayout* slidertimeLayout = new QHBoxLayout(slidertime);
 
@@ -281,7 +249,7 @@ QWidget* MainWindow::createTimeline(){
     slidertimeLayout->addWidget(slider, 1);
     slidertimeLayout->addWidget(time);
 
-    // control buttons
+    //control buttons
     QWidget* buttons = new QWidget();
     QHBoxLayout* buttonsLayout = new QHBoxLayout(buttons);
 
@@ -304,26 +272,26 @@ QWidget* MainWindow::createScenePanel(){
     QWidget* panel = new QWidget();
     QVBoxLayout* layout = new QVBoxLayout(panel);
 
-    sceneTree = new QTreeWidget(panel);
+    sceneTree = new QTreeWidget(panel); //lists scene objects
     sceneTree->setHeaderHidden(true);
     sceneTree->setSelectionMode(QAbstractItemView::SingleSelection);
 
     layout->addWidget(sceneTree);
 
-    connect(sceneTree, &QTreeWidget::currentItemChanged, this,
-        [this](QTreeWidgetItem* current, QTreeWidgetItem*){
-            if(current == nullptr){ //select nothing
-                selectedObjectID = 0;
-                clearPropertiesPanel();
-                return;
-            }
-            
-            //select something
-            ID id = (ID) current->data(0, Qt::UserRole).toULongLong();
+    //on selection change
+    connect(sceneTree, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* current, QTreeWidgetItem*){
+        if(current == nullptr){ //if nothing is selected
+            selectedObjectID = 0;
+            clearPropertiesPanel(); //show nothing in properties
+            return;
+        }
+        
+        //if something is selected
+        ID id = (ID) current->data(0, Qt::UserRole).toULongLong();
 
-            selectedObjectID = id;
-            showSelectedObjectProperties(id);
-        });
+        selectedObjectID = id;
+        showSelectedObjectProperties(id);
+    });
 
     refreshScenePanel();
     return panel;
@@ -383,11 +351,12 @@ QWidget* MainWindow::createPropertiesPanel(){
     chargeField->setSingleStep(0.1);
     propertiesLayout->addRow("Charge(C):", chargeField);
 
+    //editing finished, save changes to the scene
     connect(nameField, &QLineEdit::editingFinished, this, [this](){
-        //Apply editing changes for name field
+        //get selected object
         SceneObject* object = scene.getObject(selectedObjectID);
 
-        if(object == nullptr){
+        if(object == nullptr){ //no object selected
             return;
         }
 
@@ -413,24 +382,22 @@ QWidget* MainWindow::createPropertiesPanel(){
     for(auto* field : positionFields){
         connect(field, &QDoubleSpinBox::valueChanged, this, [this](double){ applyPropertyEdits(); });
     }
-
     for(auto* field : rotationFields){
         connect(field, &QDoubleSpinBox::valueChanged, this, [this](double){ applyPropertyEdits(); });
     }
-
     for(auto* field : scaleFields){
         connect(field, &QDoubleSpinBox::valueChanged, this, [this](double){ applyPropertyEdits(); });
     }
 
     connect(massField, &QDoubleSpinBox::valueChanged, this, [this](double){ applyPropertyEdits(); });
-
     connect(chargeField, &QDoubleSpinBox::valueChanged, this, [this](double){ applyPropertyEdits(); });
 
     clearPropertiesPanel();
     return panel;
 }
 
-//Scene panel
+//Scene panel related functions
+//refreshes the scene panel using scene
 void MainWindow::refreshScenePanel(){
     if(sceneTree == nullptr){
         return;
@@ -522,32 +489,24 @@ void MainWindow::showSelectedObjectProperties(ID id){
     }
 }
 
-//Properties panel clear so it shows nothing
+//clears properties panel so it shows nothing
 void MainWindow::clearPropertiesPanel(){
     nameField->clear();
     nameField->setEnabled(false);
-
     for(int i=0;i<3;i++){
-        positionFields[i]->setValue(0.0);
-        rotationFields[i]->setValue(0.0);
-        scaleFields[i]->setValue(1.0);
-
         positionFields[i]->setEnabled(false);
         rotationFields[i]->setEnabled(false);
         scaleFields[i]->setEnabled(false);
     }
-
-    massField->setValue(1.0);
-    chargeField->setValue(0.0);
     massField->setEnabled(false);
     chargeField->setEnabled(false);
 }
-//select object [id] in Scene
+//highlight object with a specific id in the scene tree
 void MainWindow::selectSceneObject(ID id){
     if(sceneTree == nullptr){
         return;
     }
-
+    //linear searches in sceneTree for the object with the id, then selects it
     for(int i=0;i<sceneTree->topLevelItemCount();i++){
         QTreeWidgetItem* item = sceneTree->topLevelItem(i);
 
@@ -557,7 +516,7 @@ void MainWindow::selectSceneObject(ID id){
         }
     }
 }
-//apply property edits to non-name attributes of selected item
+//apply property edits to non-name attributes of selected item, syncs the renderer
 void MainWindow::applyPropertyEdits(){
     SceneObject* object = scene.getObject(selectedObjectID);
 
@@ -598,11 +557,3 @@ void MainWindow::applyPropertyEdits(){
         rendererWidget->syncScene();
     }
 }
-
-
-
-
-
-
-
-

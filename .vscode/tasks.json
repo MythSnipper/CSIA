@@ -2,13 +2,16 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Build and Run QuantumEngine",
+            "label": "Build and Run App",
             "type": "shell",
-            "command": "cmake -S . -B build && cmake --build build && ./build/QuantumEngine",
+            "command": "cmake -S . -B build && cmake --build build && ./build/Engine",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "group": {
+                "kind": "build"
+            }
         },
         {
             "label": "CMake: Regenerate Build Files",

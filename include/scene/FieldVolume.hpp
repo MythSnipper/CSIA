@@ -13,6 +13,7 @@ public:
         return SceneObjectType::FieldVolume;
     }
 
+    //gravitational
     float getGStrength(){
         return GStrength;
     }
@@ -20,6 +21,7 @@ public:
         GStrength = value;
     }
 
+    //electric
     float getEStrength(){
         return EStrength;
     }
@@ -31,7 +33,7 @@ public:
     glm::vec3 getDirection(){
         glm::quat rotation = glm::quat(glm::radians(getTransform().rotation));
     
-        return glm::normalize(rotation * glm::vec3(0.0f, 1.0f, 0.0f));
+        return glm::normalize(rotation * glm::vec3(0.0f, 1.0f, 0.0f)); //rotate Y axis by the Field's rotation, normalized
     }
 
 private:

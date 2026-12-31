@@ -16,9 +16,11 @@ find_package(Qt6 REQUIRED COMPONENTS
 
 qt_standard_project_setup()
 
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-qt_add_executable(QuantumEngine
+qt_add_executable(Engine
     resources.qrc
 
     src/main.cpp
@@ -42,27 +44,27 @@ qt_add_executable(QuantumEngine
     src/renderer/readfile.cpp
 )
 
-target_include_directories(QuantumEngine
+target_include_directories(Engine
     PRIVATE
         include
         include/renderer
         include/scene
 )
 
-target_link_libraries(QuantumEngine
+target_link_libraries(Engine
     PRIVATE
         Qt6::Widgets
         Qt6::OpenGL
         Qt6::OpenGLWidgets
 )
 
-target_compile_options(QuantumEngine PRIVATE
+target_compile_options(Engine PRIVATE
     -O0
     -Wall
     -Wextra
 )
 
-target_link_options(QuantumEngine PRIVATE
+target_link_options(Engine PRIVATE
 
 )
 

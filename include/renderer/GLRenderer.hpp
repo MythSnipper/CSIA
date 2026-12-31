@@ -1,3 +1,10 @@
+/*
+    Implements the GLRenderer class
+    Main Renderer class that holds OpenGL data related to rendering, 
+    what is rendered depends on objects in the provided Scene reference
+
+    
+*/
 #pragma once
 
 #include <QOpenGLFunctions_3_3_Core>

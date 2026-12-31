@@ -1,14 +1,17 @@
+/*
+    Implements the MainWindow class, used in main
+    extends QMainWindow
+    MainWindow is the primary and the only visual UI
+    owns scene, owns renderer, passes a reference of scene to the renderer, 
+    syncs scene changes with the renderer
+*/
+
 #pragma once
 
 #include <QMainWindow>
-#include <QByteArray>
-#include <QCloseEvent>
 #include <QOpenGLWidget>
 #include <QTreeWidget>
 #include <QFormLayout>
-#include <QLabel>
-#include <QVBoxLayout>
-#include <QLineEdit>
 #include <QDoubleSpinBox>
 
 
@@ -16,7 +19,6 @@
 
 //forward declare
 class QT_GLRenderer;
-
 
 class MainWindow : public QMainWindow{
 public:

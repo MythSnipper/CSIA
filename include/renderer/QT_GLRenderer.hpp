@@ -1,9 +1,14 @@
+/*
+    Implements the QT_GLRenderer class, which inherits QOpenGLWidget, it wraps around Renderer and handles inputs and draw events
+    holds a reference to Scene, which is managed by MainWindow
+    Mostly forwards calls made by MainWindow to Renderer
+*/
+
 #pragma once
 
 #include <QOpenGLWidget>
 #include <QTimer>
 #include <QElapsedTimer>
-#include <QPoint>
 
 #include <Scene.hpp>
 
